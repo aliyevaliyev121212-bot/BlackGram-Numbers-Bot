@@ -1,5 +1,7 @@
 # BlackGram Numbers Bot
 
+> **Статус: устаревший прототип.** Не разворачивайте этот отдельный webhook-бот вместе с текущим BlackGram API: маршрут `/internal/bot/register`, который ожидает этот бот, в актуальном Ktor-сервере не используется. Текущий BLACKGRAM AUTH BOT уже встроен в Ktor backend. Для него задайте `AUTH_BOT_TOKEN` и `AUTH_BOT_USERNAME` в переменных окружения сервера; команды: `/number`, `/code`, `/status`. Исходники этого репозитория сохранены для истории и возможной последующей интеграции.
+
 Telegram bot for issuing app-specific BlackGram identifiers and delivering BlackGram login codes.
 
 ## Available free regions
