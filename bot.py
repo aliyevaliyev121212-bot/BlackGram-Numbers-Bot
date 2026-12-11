@@ -5,8 +5,6 @@ import os
 
 import httpx
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update, KeyboardButton, ReplyKeyboardMarkup, WebAppInfo
-from aiohttp import web
-from pathlib import Path
 from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(name)s: %(message)s", level=logging.INFO)
@@ -33,18 +31,18 @@ def api_settings():
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message:
-        hostname = os.getenv("RENDER_EXTERNAL_HOSTNAME", "")
-        if hostname:
-            keyboard = ReplyKeyboardMarkup(
-                [[KeyboardButton("🚀 Открыть BlackGram", web_app=WebAppInfo(url=f"https://{hostname}/app"))]],
-                resize_keyboard=True,
-            )
-            await update.message.reply_text(
-                "Добро пожаловать в BlackGram! Открой Mini App кнопкой ниже.",
-                reply_markup=keyboard,
-            )
-        else:
+        base = os.getenv("API_BASE_URL", "").rstrip("/")
+        if not base:
             await update.message.reply_text("Mini App временно недоступен. Попробуй позже.")
+            return
+        keyboard = ReplyKeyboardMarkup(
+            [[KeyboardButton("🚀 Открыть BlackGram", web_app=WebAppInfo(url=f"{base}/miniapp"))]],
+            resize_keyboard=True,
+        )
+        await update.message.reply_text(
+            "Добро пожаловать в BlackGram! Открой Mini App кнопкой ниже.",
+            reply_markup=keyboard,
+        )
 
 async def choose_region(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
@@ -111,19 +109,11 @@ def main() -> None:
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CallbackQueryHandler(choose_region, pattern=r"^r(?:1|222|52)$"))
     logger.info("BlackGram Numbers webhook bot is starting")
-    web_app = web.Application()
-    async def miniapp_page(request):
-        return web.FileResponse(Path(__file__).with_name("index.html"))
-    async def health_page(request):
-        return web.json_response({"ok": True, "service": "blackgram-miniapp"})
-    web_app.router.add_get("/", health_page)
-    web_app.router.add_get("/health", health_page)
-    web_app.router.add_get("/app", miniapp_page)
     app.run_webhook(
         listen="0.0.0.0", port=port, url_path=webhook_path,
         webhook_url=f"https://{hostname}/{webhook_path}",
         secret_token=webhook_secret, allowed_updates=Update.ALL_TYPES,
-        drop_pending_updates=False, web_app=web_app,
+        drop_pending_updates=False,
     )
 
 if __name__ == "__main__":
