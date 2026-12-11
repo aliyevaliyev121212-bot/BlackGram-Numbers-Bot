@@ -62,7 +62,7 @@ async def choose_region(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     if response.status_code == 200:
         data = response.json()
         await query.edit_message_text(
-            f"Твой номер BlackGram: {data['number']}\nРегион: {label}\n\n"
+            f"Твой номер BlackGram: {data['number']}\nРегион: {data['region']}\n\n"
             "Введи этот номер вручную в приложении BlackGram. "
             "Для входа запроси код — он придёт сюда, в этот бот. "
             "Номер предназначен только для BlackGram."
@@ -75,27 +75,6 @@ async def choose_region(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     else:
         logger.error("Registration API error: %s %s", response.status_code, response.text)
         await query.edit_message_text("Не удалось выдать номер. Попробуй позже командой /start.")
-
-async def deliver_codes(context: ContextTypes.DEFAULT_TYPE) -> None:
-    base, secret = api_settings()
-    async with httpx.AsyncClient(timeout=15) as client:
-        response = await client.get(f"{base}/internal/bot/outbox", headers={"X-Bot-Secret": secret})
-        response.raise_for_status()
-        for item in response.json():
-            try:
-                await context.bot.send_message(
-                    chat_id=item["chat_id"],
-                    text=f"🔐 Код входа в BlackGram: {item['code']}\nДействует 5 минут. Никому его не сообщай.",
-                )
-                await client.post(
-                    f"{base}/internal/bot/outbox/{item['id']}/ack",
-                    headers={"X-Bot-Secret": secret},
-                )
-            except Exception:
-                logger.exception("Could not deliver code item %s", item.get("id"))
-
-async def post_init(app: Application) -> None:
-    app.job_queue.run_repeating(deliver_codes, interval=5, first=2)
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message:
@@ -117,7 +96,7 @@ def main() -> None:
     webhook_secret = base64.urlsafe_b64encode(
         hashlib.sha256(webhook_secret.encode("utf-8")).digest()
     ).decode("ascii").rstrip("=")
-    app = Application.builder().token(token).post_init(post_init).build()
+    app = Application.builder().token(token).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CallbackQueryHandler(choose_region, pattern=r"^r(?:1|222|52)$"))
