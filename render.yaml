@@ -8,6 +8,10 @@ services:
     envVars:
       - key: BOT_TOKEN
         sync: false
+      - key: API_BASE_URL
+        sync: false
+      - key: BOT_SECRET
+        sync: false
       - key: WEBHOOK_SECRET
         generateValue: true
       - key: WEBHOOK_PATH
