@@ -11,4 +11,4 @@ services:
       - key: WEBHOOK_SECRET
         generateValue: true
       - key: WEBHOOK_PATH
-        generateValue: true
+        value: blackgram-hook
