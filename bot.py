@@ -1,3 +1,5 @@
+import base64
+import hashlib
 import logging
 import os
 
@@ -43,8 +45,12 @@ def main() -> None:
         raise RuntimeError("BOT_TOKEN environment variable is missing")
     if not hostname:
         raise RuntimeError("RENDER_EXTERNAL_HOSTNAME is missing; deploy this bot as a Render Web Service")
-    if not webhook_secret or len(webhook_secret) < 32:
-        raise RuntimeError("WEBHOOK_SECRET must be set to a secret string of at least 32 characters")
+    if not webhook_secret:
+        raise RuntimeError("WEBHOOK_SECRET environment variable is missing")
+    # Render generates base64 secrets that may contain characters Telegram rejects.
+    webhook_secret = base64.urlsafe_b64encode(
+        hashlib.sha256(webhook_secret.encode("utf-8")).digest()
+    ).decode("ascii").rstrip("=")
 
     app = Application.builder().token(token).build()
     app.add_handler(CommandHandler("start", start))
