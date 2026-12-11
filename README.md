@@ -23,7 +23,7 @@ Render generates `WEBHOOK_SECRET`; `WEBHOOK_PATH` is configured automatically. F
 ## How it works
 The bot asks the user to select a free region, then requests a number from the BlackGram API. The API binds the account to the Telegram user ID and chat ID and returns the same account if that Telegram identity starts again. Login codes are generated and validated by the API, expire after five minutes, and are delivered through the bot outbox.
 
-The BlackGram app user manually enters the issued number. The API rejects unknown numbers and invalid, expired, or already-used codes. Public self-registration is disabled.
+The BlackGram app user manually enters the issued number. The API generates login codes and sends them directly to the bound Telegram chat through the bot token stored only in the API host's environment. The API rejects unknown numbers and invalid, expired, or already-used codes. Public self-registration is disabled.
 
 ## Secrets
 Never commit `BOT_TOKEN`, `BOT_SECRET`, or other credentials to the repository or send them in chat. Store them only in hosting environment settings.
