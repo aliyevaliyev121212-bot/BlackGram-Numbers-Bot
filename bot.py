@@ -34,14 +34,32 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
 def main() -> None:
     token = os.getenv("BOT_TOKEN")
+    hostname = os.getenv("RENDER_EXTERNAL_HOSTNAME")
+    webhook_secret = os.getenv("WEBHOOK_SECRET")
+    webhook_path = os.getenv("WEBHOOK_PATH", "blackgram-webhook")
+    port = int(os.getenv("PORT", "10000"))
+
     if not token:
         raise RuntimeError("BOT_TOKEN environment variable is missing")
+    if not hostname:
+        raise RuntimeError("RENDER_EXTERNAL_HOSTNAME is missing; deploy this bot as a Render Web Service")
+    if not webhook_secret or len(webhook_secret) < 32:
+        raise RuntimeError("WEBHOOK_SECRET must be set to a secret string of at least 32 characters")
 
     app = Application.builder().token(token).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_command))
-    logger.info("BlackGram Numbers bot is starting")
-    app.run_polling(allowed_updates=Update.ALL_TYPES)
+
+    logger.info("BlackGram Numbers webhook bot is starting")
+    app.run_webhook(
+        listen="0.0.0.0",
+        port=port,
+        url_path=webhook_path,
+        webhook_url=f"https://{hostname}/{webhook_path}",
+        secret_token=webhook_secret,
+        allowed_updates=Update.ALL_TYPES,
+        drop_pending_updates=False,
+    )
 
 
 if __name__ == "__main__":
