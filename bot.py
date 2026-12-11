@@ -42,6 +42,9 @@ async def choose_region(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     choice = REGIONS.get(query.data)
     if not choice or not query.from_user or not query.message:
         return
+    if query.message.chat.type != "private":
+        await query.edit_message_text("Для безопасности открой бота в личном чате и отправь /start.")
+        return
     region, label = choice
     base, secret = api_settings()
     payload = {
