@@ -1,25 +1,29 @@
 # BlackGram Numbers Bot
 
-Telegram bot for issuing virtual numbers exclusively for BlackGram account registration.
+Telegram bot for issuing app-specific BlackGram identifiers and delivering BlackGram login codes.
 
-## Current status
-Starter bot only. No numbers or SMS codes are issued until a legitimate virtual-number provider is selected and its API is integrated. The bot must never display invented numbers or codes.
+## Available free regions
+- `+1`
+- `+222`
+- `+52`
+
+`+888` is intentionally disabled and reserved for a possible future paid option. These identifiers are only for BlackGram; they are not ordinary telephone lines, SIMs, or numbers for other services.
 
 ## Free Render deployment
 This repository includes a Render Blueprint for a free web service using Telegram webhooks.
 
-1. Sign in to Render and choose **New → Blueprint**.
-2. Connect this GitHub repository and deploy the Blueprint.
-3. In the service environment settings, add `BOT_TOKEN` with the token from BotFather. Never commit the token or send it in chat.
-4. Wait for the service to become Live, then send `/start` to the bot.
+1. Choose **New → Blueprint** and connect this repository.
+2. Set `BOT_TOKEN` from BotFather.
+3. Set `API_BASE_URL` to the public base URL of the deployed BlackGram API (without a trailing slash).
+4. Set `BOT_SECRET` to exactly the same secret configured on the BlackGram API.
+5. Deploy and wait until the service is Live.
 
-The Blueprint generates `WEBHOOK_SECRET`; `WEBHOOK_PATH` is configured automatically. Render's free web service can sleep when idle, so the first reply after inactivity may be delayed while it wakes. This is a free tier, not a guaranteed uninterrupted 24/7 server.
+Render generates `WEBHOOK_SECRET`; `WEBHOOK_PATH` is configured automatically. Free web services may sleep when idle, so the first response after inactivity can be delayed. This is not guaranteed 24/7 hosting.
 
-## Local development
-The production entry point uses a webhook and requires the Render environment variables. For local polling development, use a separate local-only runner rather than putting a bot token in source control.
+## How it works
+The bot asks the user to select a free region, then requests a number from the BlackGram API. The API binds the account to the Telegram user ID and chat ID and returns the same account if that Telegram identity starts again. Login codes are generated and validated by the API, expire after five minutes, and are delivered through the bot outbox.
 
-## Planned integration
-A provider that explicitly supports app-specific number allocation and inbound SMS via API is required. Provider credentials must be stored as hosting secrets, never committed to this repository.
+The BlackGram app user manually enters the issued number. The API rejects unknown numbers and invalid, expired, or already-used codes. Public self-registration is disabled.
 
-## Privacy and abuse prevention
-Only use numbers lawfully provisioned for this service. Add rate limits, expiry, user consent, and safeguards against account farming before launch.
+## Secrets
+Never commit `BOT_TOKEN`, `BOT_SECRET`, or other credentials to the repository or send them in chat. Store them only in hosting environment settings.
