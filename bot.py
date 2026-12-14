@@ -9,6 +9,9 @@ from telegram.ext import Application, CallbackQueryHandler, CommandHandler, Cont
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(name)s: %(message)s", level=logging.INFO)
 logger = logging.getLogger(__name__)
+# Telegram Bot API URLs contain the bot token; never write HTTP request URLs to Render logs.
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 REGIONS = {
     "r1": ("+1", "🇺🇸 +1"),
